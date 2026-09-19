@@ -6,8 +6,9 @@ import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
 
 const Login = () => {
-  const [emailId, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [emailId, setEmail] = useState("vijayalakshmi@gmail.com");
+  const [password, setPassword] = useState("Vijayalakshmi@1975");
+  const [error,setError]=useState("");
   const dispatch=useDispatch();
   const navigate=useNavigate();
   const handleLogin = async () => {
@@ -25,6 +26,7 @@ const Login = () => {
       dispatch(addUser(response.data));
       return navigate("/feed");
     } catch (err) {
+      setError(err.response.data);
       console.log("Login failed:"+err.message);
     }
   };
@@ -53,7 +55,7 @@ const Login = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-
+          <p className="text-red-500">{error}</p>
           <button
             className="btn btn-primary w-full mt-4"
             onClick={handleLogin}
