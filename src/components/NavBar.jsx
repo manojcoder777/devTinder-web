@@ -27,7 +27,7 @@ const NavBar=()=>{
         <div className="w-10 rounded-full">
           <img
             alt="Tailwind CSS Navbar component"
-            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRb_3vbndjnsRvIaH6GMi1kO8df14mSK-WNxzkDTOeAww&s=10" />
+            src={user.photoUrl }/>
         </div>
       </div>
       <ul
@@ -39,7 +39,8 @@ const NavBar=()=>{
             <span className="badge">New</span>
           </Link>
         </li>
-        <li><a>Settings</a></li>
+        <li><Link to="/connections">Connections</Link></li>
+        <li><Link to="/requests">Requests</Link></li>
         <li><a onClick={handleLogout}>Logout</a></li>
       </ul>
     </div>)}
