@@ -12,4 +12,4 @@ const requestSlice=createSlice({
 });
 
 export const {addRequests,removeRequest}=requestSlice.actions;
-export default requestSlice;
+export default requestSlice.reducer;

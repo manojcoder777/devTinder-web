@@ -10,7 +10,7 @@ const Requests = () => {
 
   const reviewRequest=async(status,_id)=>{
     try {
-        const res=axios.post(BASE_URL+"request/review/"+ status +"/"+_id,{},{withCredentials:true});
+        const res=await axios.post(BASE_URL+"request/review/"+ status +"/"+_id,{},{withCredentials:true});
         dispatch(removeRequest(_id));
     } catch (err) {
         console.log(err);
@@ -35,9 +35,9 @@ const Requests = () => {
   },[])
  if (!requests) return null;
 
-    if (requests.length === 0) {
+ if (requests.length === 0) {
         return <h1 className="flex justify-center my-3">No Connection Requests Found</h1>;
-    }
+ }
 
     return (
         <div>
@@ -45,7 +45,7 @@ const Requests = () => {
                 Connection Request
             </h1>
 
-            {Requests.map((request) => {
+            {requests.map((request) => {
 
                 const {
                     _id,
@@ -85,7 +85,7 @@ const Requests = () => {
                         </div>
                         <div>
                           <button className="btn btn-primary mx-2" onClick={()=>reviewRequest("rejected",request._id)}>Reject</button>
-                          <button className="btn btn-secondary mx-2" onClick={()=>reviewRequest("accpeted",request._id)}>Accept</button>
+                          <button className="btn btn-secondary mx-2" onClick={()=>reviewRequest("accepted",request._id)}>Accept</button>
                         </div>
                     </div>
                 );
