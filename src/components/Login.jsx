@@ -4,32 +4,48 @@ import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
 import { useNavigate } from "react-router-dom";
 import { BASE_URL } from "../utils/constants";
-import { __DO_NOT_USE__ActionTypes } from "@reduxjs/toolkit";
 
 const Login = () => {
   const [emailId, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [firstName,setFirstName]=useState("");
-  const [lastName,setLastName]=useState("");
-  const [isLoginForm,setIsLoginForm]=useState(true);
-  const [error,setError]=useState("");
-  const dispatch=useDispatch();
-  const navigate=useNavigate();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [isLoginForm, setIsLoginForm] = useState(true);
+  const [error, setError] = useState("");
 
-  const handleSignUp=async()=>{
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleSignUp = async () => {
     try {
-      const res=await axios.post(BASE_URL+"signup",{firstName,lastName,emailId,password},{withCredentials:true});
+      setError("");
+
+      const res = await axios.post(
+        BASE_URL + "signup",
+        {
+          firstName,
+          lastName,
+          emailId,
+          password,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
       dispatch(addUser(res.data.data));
-      return navigate("/profile");
+      navigate("/profile");
     } catch (err) {
-      //
+      setError(err.response?.data || "Signup failed");
     }
-  }
+  };
 
   const handleLogin = async () => {
     try {
+      setError("");
+
       const response = await axios.post(
-        BASE_URL+"login",
+        BASE_URL + "login",
         {
           emailId,
           password,
@@ -38,11 +54,12 @@ const Login = () => {
           withCredentials: true,
         }
       );
+
       dispatch(addUser(response.data));
-      return navigate("/feed");
+      navigate("/feed");
     } catch (err) {
-      setError(err.response.data);
-      console.log("Login failed:"+err.message);
+      setError(err.response?.data.data || "Invalid email or password");
+      console.log("Login failed:", err.message);
     }
   };
 
@@ -52,24 +69,28 @@ const Login = () => {
         <div className="card-body">
 
           <h2 className="card-title justify-center text-2xl">
-            {isLoginForm?"Login":"SignUp"}
+            {isLoginForm ? "Login" : "SignUp"}
           </h2>
 
-           {!isLoginForm && <><input
-            type="text"
-            placeholder="firstName"
-            className="input input-bordered w-full mt-4"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-          />
+          {!isLoginForm && (
+            <>
+              <input
+                type="text"
+                placeholder="First Name"
+                className="input input-bordered w-full mt-4"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
 
-           <input
-            type="text"
-            placeholder="lastName"
-            className="input input-bordered w-full mt-4"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-          /></>}
+              <input
+                type="text"
+                placeholder="Last Name"
+                className="input input-bordered w-full mt-4"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </>
+          )}
 
           <input
             type="email"
@@ -86,14 +107,32 @@ const Login = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <p className="text-red-500">{error}</p>
+
+          {error && (
+            <p className="text-red-500 text-sm mt-2 text-center">
+              {error}
+            </p>
+          )}
+
           <button
             className="btn btn-primary w-full mt-4"
-            onClick={ isLoginForm ? handleLogin:handleSignUp}
+            onClick={isLoginForm ? handleLogin : handleSignUp}
           >
-            {isLoginForm?"Login":"SignUp"}
+            {isLoginForm ? "Login" : "SignUp"}
           </button>
-          <p className="" onClick={()=>setIsLoginForm((value)=> !value)}>{isLoginForm ? "New User ? Signup here ": "Existing User ? Login here"}</p>
+
+          <p
+            className="text-center mt-4 cursor-pointer hover:underline"
+            onClick={() => {
+              setIsLoginForm((value) => !value);
+              setError("");
+            }}
+          >
+            {isLoginForm
+              ? "New User? Signup here"
+              : "Existing User? Login here"}
+          </p>
+
         </div>
       </div>
     </div>

@@ -30,7 +30,7 @@ const Connections = () => {
     if (!connections) return null;
 
     if (connections.length === 0) {
-        return <h1>No Connections Found</h1>;
+        return <h1 className="flex justify-center my-3">No Connections Found</h1>;
     }
 
     return (
