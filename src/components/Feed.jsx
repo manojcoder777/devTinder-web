@@ -1,33 +1,52 @@
-import { useEffect} from "react";
-import { useDispatch, useSelector } from "react-redux"
-import axios from"axios";
-import {BASE_URL} from "../utils/constants";
-import {addFeed} from "../utils/feedSlice";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
+
+import { BASE_URL } from "../utils/constants";
+import { addFeed } from "../utils/feedSlice";
 import UserCard from "./UserCard";
 
 const Feed = () => {
-  const feed=useSelector((store)=>store.feed);
-  const dispatch=useDispatch();
-  const getFeed=async()=>{
-    if(feed) return;
-    try{
-      const res=await axios.get(BASE_URL+"feed",{withCredentials:true});
+  const feed = useSelector((store) => store.feed);
+  const dispatch = useDispatch();
+
+  const getFeed = async () => {
+    try {
+      const res = await axios.get(BASE_URL + "feed", {
+        withCredentials: true,
+      });
+
       dispatch(addFeed(res.data));
-    }catch(err){
-     // 
-    }  
-  }
-  useEffect(()=>{
+    } catch (err) {
+      console.error("Feed fetching error:", err);
+    }
+  };
+
+  useEffect(() => {
     getFeed();
-  },[]);
+  }, []);
 
-  if(!feed) return ;
-  if(feed.length<=0) return <h1 className="flex justify-center my-10">No new User Found</h1>;
-  return (feed &&
-    <div className="flex justify-center my-10">  
-      <UserCard user={feed[0]}/>
+  if (feed === null) {
+    return <h1 className="text-center my-10">Loading...</h1>;
+  }
+
+  if (!Array.isArray(feed)) {
+    return <h1 className="text-center my-10">Invalid feed response</h1>;
+  }
+
+  if (feed.length === 0) {
+    return (
+      <h1 className="flex justify-center my-10">
+        No new User Found
+      </h1>
+    );
+  }
+
+  return (
+    <div className="flex justify-center my-10">
+      <UserCard user={feed[0]} />
     </div>
-  )
-}
+  );
+};
 
-export default Feed
+export default Feed;
