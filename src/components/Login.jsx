@@ -1,8 +1,10 @@
+
 import { useState } from "react";
 import axios from "axios";
 import { useDispatch } from "react-redux";
-import { addUser } from "../utils/userSlice";
 import { useNavigate } from "react-router-dom";
+
+import { addUser } from "../utils/userSlice";
 import { BASE_URL } from "../utils/constants";
 
 const Login = () => {
@@ -16,11 +18,35 @@ const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const handleLogin = async () => {
+    try {
+      setError("");
+
+      const response = await axios.post(
+        BASE_URL + "login",
+        { emailId, password },
+        { withCredentials: true }
+      );
+
+      const loggedInUser = response.data.data || response.data;
+
+      dispatch(addUser(loggedInUser));
+      navigate("/feed");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Invalid email or password"
+      );
+
+      console.error("Login failed:", err);
+    }
+  };
+
   const handleSignUp = async () => {
     try {
       setError("");
 
-      const res = await axios.post(
+      const response = await axios.post(
         BASE_URL + "signup",
         {
           firstName,
@@ -28,38 +54,20 @@ const Login = () => {
           emailId,
           password,
         },
-        {
-          withCredentials: true,
-        }
+        { withCredentials: true }
       );
 
-      dispatch(addUser(res.data.data));
+      const newUser = response.data.data || response.data;
+
+      dispatch(addUser(newUser));
       navigate("/profile");
     } catch (err) {
-      setError(err.response?.data || "Signup failed");
-    }
-  };
-
-  const handleLogin = async () => {
-    try {
-      setError("");
-
-      const response = await axios.post(
-        BASE_URL + "login",
-        {
-          emailId,
-          password,
-        },
-        {
-          withCredentials: true,
-        }
+      setError(
+        err.response?.data?.message ||
+        "Signup failed"
       );
 
-      dispatch(addUser(response.data));
-      navigate("/feed");
-    } catch (err) {
-      setError(err.response?.data.data || "Invalid email or password");
-      console.log("Login failed:", err.message);
+      console.error("Signup failed:", err);
     }
   };
 

@@ -1,98 +1,52 @@
-const express = require("express");
-const authRouter = express.Router();
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import axios from "axios";
 
-const { validateSignUpData } = require("../utils/validation");
-const User = require("../models/user");
-const bcrypt = require("bcrypt");
+import { BASE_URL } from "../utils/constants";
+import { addFeed } from "../utils/feedSlice";
+import UserCard from "./UserCard";
 
-// Signup
-authRouter.post("/signup", async (req, res) => {
-  try {
-    validateSignUpData(req);
+const Feed = () => {
+  const feed = useSelector((store) => store.feed);
+  const dispatch = useDispatch();
 
-    const { firstName, lastName, emailId, password } = req.body;
-
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const user = new User({
-      firstName,
-      lastName,
-      emailId,
-      password: passwordHash,
-    });
-
-    const savedUser = await user.save();
-    const token = await savedUser.getJWT();
-
-    res.cookie("token", token, {
-      expires: new Date(Date.now() + 8 * 3600000),
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
-
-    res.json({
-      message: "User Saved Successfully",
-      data: savedUser,
-    });
-  } catch (err) {
-    res.status(400).json({
-      message: err.message,
-    });
-  }
-});
-authRouter.post("/login", async (req, res) => {
-  try {
-    const { emailId, password } = req.body;
-
-    const user = await User.findOne({ emailId });
-
-    if (!user) {
-      return res.status(400).json({
-        message: "Invalid email or password",
+  const getFeed = async () => {
+    try {
+      const res = await axios.get(BASE_URL + "feed", {
+        withCredentials: true,
       });
-    }
 
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      user.password
+      dispatch(addFeed(res.data));
+    } catch (err) {
+      console.error("Feed fetching error:", err);
+    }
+  };
+
+  useEffect(() => {
+    getFeed();
+  }, []);
+
+  if (feed === null) {
+    return <h1 className="text-center my-10">Loading...</h1>;
+  }
+
+  if (!Array.isArray(feed)) {
+    return <h1 className="text-center my-10">Invalid feed response</h1>;
+  }
+
+  if (feed.length === 0) {
+    return (
+      <h1 className="flex justify-center my-10">
+        No new User Found
+      </h1>
     );
-
-    if (!isPasswordValid) {
-      return res.status(400).json({
-        message: "Invalid email or password",
-      });
-    }
-
-    const token = await user.getJWT();
-
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      expires: new Date(Date.now() + 8 * 60 * 60 * 1000),
-    });
-
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({
-      message: "Login failed",
-      error: err.message,
-    });
   }
-});
-// Logout
-authRouter.post("/logout", async (req, res) => {
-  res.cookie("token", null, {
-    expires: new Date(Date.now()),
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
 
-  res.json({
-    message: "Logout successful",
-  });
-});
+  return (
+    <div className="flex justify-center my-10">
+      <UserCard user={feed[0]} />
+    </div>
+  );
+};
 
-module.exports = authRouter;
+export default Feed;
